@@ -13,6 +13,11 @@ return new class extends Migration
     {
         Schema::create('campaigns', function (Blueprint $table) {
             $table->id();
+            $table->string('campaign_name')->nullable();
+            $table->string('campaign_location')->nullable();
+            $table->date('drive_date')->nullable();
+            $table->string('status')->default('Planned');
+            $table->text('notes')->nullable();
             $table->timestamps();
         });
     }

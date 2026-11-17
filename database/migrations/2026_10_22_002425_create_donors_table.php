@@ -13,6 +13,8 @@ return new class extends Migration
     {
         Schema::create('donors', function (Blueprint $table) {
             $table->id();
+            $table->string('donor_name')->nullable();
+            $table->string('blood_type')->nullable();
             $table->timestamps();
         });
     }

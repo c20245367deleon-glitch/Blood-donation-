@@ -3,63 +3,68 @@
 namespace App\Http\Controllers;
 
 use App\Models\Campaign;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class CampaignController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(): View
     {
-        //
+        $campaigns = Campaign::query()->latest()->paginate(10);
+
+        return view('campaigns.index', compact('campaigns'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function create(): View
     {
-        //
+        return view('campaigns.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
-        //
+        $validated = $request->validate([
+            'campaign_name' => ['required', 'string', 'max:255'],
+            'campaign_location' => ['nullable', 'string', 'max:255'],
+            'drive_date' => ['nullable', 'date'],
+            'status' => ['required', 'string', 'in:Planned,Active,Completed,Cancelled'],
+            'notes' => ['nullable', 'string'],
+        ]);
+
+        Campaign::create($validated);
+
+        return redirect()->route('campaigns.index')->with('success', 'Campaign created successfully!');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Campaign $campaign)
+    public function show(Campaign $campaign): View
     {
-        //
+        return view('campaigns.show', compact('campaign'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Campaign $campaign)
+    public function edit(Campaign $campaign): View
     {
-        //
+        return view('campaigns.edit', compact('campaign'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Campaign $campaign)
+    public function update(Request $request, Campaign $campaign): RedirectResponse
     {
-        //
+        $validated = $request->validate([
+            'campaign_name' => ['required', 'string', 'max:255'],
+            'campaign_location' => ['nullable', 'string', 'max:255'],
+            'drive_date' => ['nullable', 'date'],
+            'status' => ['required', 'string', 'in:Planned,Active,Completed,Cancelled'],
+            'notes' => ['nullable', 'string'],
+        ]);
+
+        $campaign->update($validated);
+
+        return redirect()->route('campaigns.index')->with('success', 'Campaign updated successfully!');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Campaign $campaign)
+    public function destroy(Campaign $campaign): RedirectResponse
     {
-        //
+        $campaign->delete();
+
+        return redirect()->route('campaigns.index')->with('success', 'Campaign deleted successfully!');
     }
 }

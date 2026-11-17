@@ -2,53 +2,38 @@
 
 namespace App\Services;
 
-class PublisherService
-{
-    /**
-     * Create a new class instance.
-     */
-    public function __construct()
-    {
-        //
-    }
-}
-
-
-<?php
-
-namespace App\Services;
-
 use App\Models\Publisher;
+use Illuminate\Database\Eloquent\Collection;
 
 class PublisherService
 {
-    public function getAllPublishers()
+    public function getAllPublishers(): Collection
     {
-        return Publisher::latest()->get();
+        return Publisher::query()->latest()->get();
     }
 
-    public function createPublisher(array $data)
+    public function createPublisher(array $data): Publisher
     {
-        return Publisher::create($data);
+        return Publisher::query()->create($data);
     }
 
-    public function getPublisherById(int $id)
+    public function getPublisherById(int $id): Publisher
     {
-        return Publisher::findOrFail($id);
+        return Publisher::query()->findOrFail($id);
     }
 
-    public function updatePublisher(int $id, array $data)
+    public function updatePublisher(int $id, array $data): Publisher
     {
-        $publisher = Publisher::findOrFail($id);
+        $publisher = $this->getPublisherById($id);
         $publisher->update($data);
 
         return $publisher;
     }
 
-    public function deletePublisher(int $id)
+    public function deletePublisher(int $id): bool
     {
-        $publisher = Publisher::findOrFail($id);
+        $publisher = $this->getPublisherById($id);
 
-        return $publisher->delete();
+        return (bool) $publisher->delete();
     }
 }

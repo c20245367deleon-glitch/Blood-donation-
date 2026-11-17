@@ -13,6 +13,11 @@ return new class extends Migration
     {
         Schema::create('donation_logs', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('donor_id')->nullable()->constrained()->cascadeOnDelete();
+            $table->date('donation_date')->nullable();
+            $table->decimal('amount', 10, 2)->default(0);
+            $table->string('status')->default('Pending');
+            $table->text('notes')->nullable();
             $table->timestamps();
         });
     }

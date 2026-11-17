@@ -11,6 +11,8 @@ use Illuminate\Validation\ValidationException;
 
 class LoginRequest extends FormRequest
 {
+    private const MAX_ATTEMPTS = 5;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -41,15 +43,45 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
-            RateLimiter::hit($this->throttleKey());
+        if ($this->attemptAuthentication()) {
+            RateLimiter::clear($this->throttleKey());
 
-            throw ValidationException::withMessages([
-                'email' => __('auth.failed'),
-            ]);
+            return;
         }
 
-        RateLimiter::clear($this->throttleKey());
+        $this->handleFailedAuthentication();
+    }
+
+    /**
+     * Get the credentials to use for authentication.
+     *
+     * @return array<string, mixed>
+     */
+    protected function credentials(): array
+    {
+        return $this->only('email', 'password');
+    }
+
+    /**
+     * Attempt the user authentication using the submitted credentials.
+     */
+    protected function attemptAuthentication(): bool
+    {
+        return Auth::attempt($this->credentials(), $this->boolean('remember'));
+    }
+
+    /**
+     * Handle a failed authentication attempt.
+     *
+     * @throws \Illuminate\Validation\ValidationException
+     */
+    protected function handleFailedAuthentication(): void
+    {
+        RateLimiter::hit($this->throttleKey());
+
+        throw ValidationException::withMessages([
+            'email' => __('auth.failed'),
+        ]);
     }
 
     /**
@@ -59,7 +91,7 @@ class LoginRequest extends FormRequest
      */
     public function ensureIsNotRateLimited(): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+        if (! RateLimiter::tooManyAttempts($this->throttleKey(), self::MAX_ATTEMPTS)) {
             return;
         }
 
