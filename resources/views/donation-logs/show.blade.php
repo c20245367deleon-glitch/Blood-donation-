@@ -1,32 +1,29 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Donation Log Details</title>
-    <style>
-        body { margin: 0; background: #090d12; color: #f3f5f8; font-family: Arial, sans-serif; }
-        .wrap { max-width:700px; margin:80px auto; background:#10171f; border:1px solid rgba(255,255,255,0.08); border-radius:16px; padding:28px; }
-        h1 { margin-top:0; }
-        p { color:#dfe6ee; }
-        .btn { display:inline-block; background:#f3f4f6; color:#0d1117; border-radius:10px; padding:10px 14px; font-weight:600; text-decoration:none; }
-        .secondary { background:transparent; color:white; border:1px solid rgba(255,255,255,0.08); }
-    </style>
-</head>
-<body>
-    <div class="wrap">
-        <h1>Donation log details</h1>
-        <p><strong>ID:</strong> {{ $donationLog->id }}</p>
-        <p><strong>Donor:</strong> {{ $donationLog->donor?->donor_name ?? 'Unknown donor' }}</p>
-        <p><strong>Donation date:</strong> {{ $donationLog->donation_date ?? 'N/A' }}</p>
-        <p><strong>Amount:</strong> ${{ number_format((float) $donationLog->amount, 2) }}</p>
-        <p><strong>Status:</strong> {{ $donationLog->status }}</p>
-        <p><strong>Notes:</strong> {{ $donationLog->notes ?? 'No notes' }}</p>
-
-        <div style="display:flex; gap:12px; margin-top:20px;">
-            <a class="btn" href="{{ route('donation-logs.index') }}">Back to logs</a>
-            <a class="btn secondary" href="{{ route('donation-logs.edit', $donationLog->id) }}">Edit log</a>
+<x-layouts.platform title="Donation details" active="donation-logs">
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">Donation management</p>
+            <h1>Donation details</h1>
+            <p class="subtitle">Review this donation record.</p>
         </div>
-    </div>
-</body>
-</html>
+        <div class="actions">
+            <a class="secondary-btn" href="{{ route('donation-logs.index') }}">Back</a>
+            <a class="primary-btn" href="{{ route('donation-logs.edit', $donationLog) }}">Edit record</a>
+        </div>
+    </header>
+
+    <section class="panel form-panel">
+        <div class="panel-heading">
+            <h2>Donation #{{ $donationLog->id }}</h2>
+            <span class="badge badge-accent">{{ $donationLog->status }}</span>
+        </div>
+        <div class="panel-body">
+            <div class="detail-list">
+                <div class="detail-row"><span class="detail-label">Donor</span><span class="detail-value">{{ $donationLog->donor?->donor_name ?? 'Unknown donor' }}</span></div>
+                <div class="detail-row"><span class="detail-label">Donation date</span><span class="detail-value">{{ $donationLog->donation_date?->format('M j, Y') ?? 'Not provided' }}</span></div>
+                <div class="detail-row"><span class="detail-label">Volume</span><span class="detail-value">{{ number_format((float) $donationLog->amount, 0) }} mL</span></div>
+                <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value">{{ $donationLog->status }}</span></div>
+                <div class="detail-row"><span class="detail-label">Notes</span><span class="detail-value">{{ $donationLog->notes ?: 'No notes' }}</span></div>
+            </div>
+        </div>
+    </section>
+</x-layouts.platform>

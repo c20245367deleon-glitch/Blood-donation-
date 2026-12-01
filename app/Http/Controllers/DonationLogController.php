@@ -2,41 +2,36 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreDonationLogRequest;
+use App\Http\Requests\UpdateDonationLogRequest;
 use App\Models\DonationLog;
-use App\Models\Donor;
+use App\Services\BloodDonationService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DonationLogController extends Controller
 {
+    public function __construct(private readonly BloodDonationService $bloodDonationService)
+    {
+    }
+
     public function index(): View
     {
-        $donationLogs = DonationLog::with('donor')
-            ->latest()
-            ->paginate(10);
+        $donationLogs = $this->bloodDonationService->getPaginatedDonationLogs();
 
         return view('donation-logs.index', compact('donationLogs'));
     }
 
     public function create(): View
     {
-        $donors = Donor::orderBy('donor_name')->get();
+        $donors = $this->bloodDonationService->getDonorsForSelection();
 
         return view('donation-logs.create', compact('donors'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreDonationLogRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'donor_id' => ['required', 'exists:donors,id'],
-            'donation_date' => ['required', 'date'],
-            'amount' => ['required', 'numeric', 'min:0'],
-            'status' => ['required', 'string', 'in:Pending,Completed,Cancelled'],
-            'notes' => ['nullable', 'string'],
-        ]);
-
-        DonationLog::create($validated);
+        $this->bloodDonationService->createDonationLog($request->validated());
 
         return redirect()->route('donation-logs.index')->with('success', 'Donation log created successfully!');
     }
@@ -48,29 +43,21 @@ class DonationLogController extends Controller
 
     public function edit(DonationLog $donationLog): View
     {
-        $donors = Donor::orderBy('donor_name')->get();
+        $donors = $this->bloodDonationService->getDonorsForSelection();
 
         return view('donation-logs.edit', compact('donationLog', 'donors'));
     }
 
-    public function update(Request $request, DonationLog $donationLog): RedirectResponse
+    public function update(UpdateDonationLogRequest $request, DonationLog $donationLog): RedirectResponse
     {
-        $validated = $request->validate([
-            'donor_id' => ['required', 'exists:donors,id'],
-            'donation_date' => ['required', 'date'],
-            'amount' => ['required', 'numeric', 'min:0'],
-            'status' => ['required', 'string', 'in:Pending,Completed,Cancelled'],
-            'notes' => ['nullable', 'string'],
-        ]);
-
-        $donationLog->update($validated);
+        $this->bloodDonationService->updateDonationLog($donationLog, $request->validated());
 
         return redirect()->route('donation-logs.index')->with('success', 'Donation log updated successfully!');
     }
 
     public function destroy(DonationLog $donationLog): RedirectResponse
     {
-        $donationLog->delete();
+        $this->bloodDonationService->deleteDonationLog($donationLog);
 
         return redirect()->route('donation-logs.index')->with('success', 'Donation log deleted successfully!');
     }

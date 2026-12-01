@@ -1,61 +1,62 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create Campaign</title>
-    <style>
-        body { margin: 0; background: #090d12; color: #f3f5f8; font-family: Arial, sans-serif; }
-        .wrap { max-width: 700px; margin: 80px auto; background: #10171f; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 28px; }
-        h1 { margin-top: 0; }
-        label { display: block; margin-top: 18px; margin-bottom: 8px; }
-        input, select, textarea { width: 100%; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.08); color: white; padding: 12px 14px; border-radius: 10px; }
-        textarea { min-height: 90px; }
-        .actions { display: flex; gap: 12px; margin-top: 24px; }
-        .btn { background: #f3f4f6; color: #0d1117; border: none; border-radius: 10px; padding: 10px 16px; font-weight: 700; text-decoration: none; }
-        .secondary { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.08); }
-        .error { color: #fca5a5; }
-    </style>
-</head>
-<body>
-    <div class="wrap">
-        <h1>Create campaign</h1>
+<x-layouts.platform title="New campaign" active="campaigns">
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">Campaign management</p>
+            <h1>Create campaign</h1>
+            <p class="subtitle">Add a new blood drive to your program.</p>
+        </div>
+        <a class="secondary-btn" href="{{ route('campaigns.index') }}">Back to campaigns</a>
+    </header>
 
-        @if ($errors->any())
-            <ul class="error">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        @endif
+    <section class="panel form-panel">
+        <div class="panel-heading"><h2>Campaign details</h2></div>
+        <div class="panel-body">
+            @if ($errors->any())
+                <ul class="error-list" role="alert">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            @endif
 
-        <form action="{{ route('campaigns.store') }}" method="POST">
-            @csrf
-
-            <label for="campaign_name">Campaign name</label>
-            <input id="campaign_name" type="text" name="campaign_name" value="{{ old('campaign_name') }}" required>
-
-            <label for="campaign_location">Location</label>
-            <input id="campaign_location" type="text" name="campaign_location" value="{{ old('campaign_location') }}">
-
-            <label for="drive_date">Drive date</label>
-            <input id="drive_date" type="date" name="drive_date" value="{{ old('drive_date') }}">
-
-            <label for="status">Status</label>
-            <select id="status" name="status">
-                @foreach(['Planned','Active','Completed','Cancelled'] as $status)
-                    <option value="{{ $status }}" {{ old('status') === $status ? 'selected' : '' }}>{{ $status }}</option>
-                @endforeach
-            </select>
-
-            <label for="notes">Notes</label>
-            <textarea id="notes" name="notes">{{ old('notes') }}</textarea>
-
-            <div class="actions">
-                <button class="btn" type="submit">Save campaign</button>
-                <a class="btn secondary" href="{{ route('campaigns.index') }}">Back</a>
-            </div>
-        </form>
-    </div>
-</body>
-</html>
+            <form action="{{ route('campaigns.store') }}" method="POST">
+                @csrf
+                <div class="form-grid">
+                    <div class="field field-full">
+                        <label for="campaign_name">Campaign name</label>
+                        <input class="input" id="campaign_name" name="campaign_name" value="{{ old('campaign_name') }}" maxlength="255" required>
+                        @error('campaign_name')<span class="field-error">{{ $message }}</span>@enderror
+                    </div>
+                    <div class="field">
+                        <label for="campaign_location">Location</label>
+                        <input class="input" id="campaign_location" name="campaign_location" value="{{ old('campaign_location') }}" maxlength="255">
+                        @error('campaign_location')<span class="field-error">{{ $message }}</span>@enderror
+                    </div>
+                    <div class="field">
+                        <label for="drive_date">Drive date</label>
+                        <input class="input" id="drive_date" type="date" name="drive_date" value="{{ old('drive_date') }}">
+                        @error('drive_date')<span class="field-error">{{ $message }}</span>@enderror
+                    </div>
+                    <div class="field">
+                        <label for="status">Status</label>
+                        <select class="select" id="status" name="status" required>
+                            @foreach (['Planned', 'Active', 'Completed', 'Cancelled'] as $status)
+                                <option value="{{ $status }}" @selected(old('status', 'Planned') === $status)>{{ $status }}</option>
+                            @endforeach
+                        </select>
+                        @error('status')<span class="field-error">{{ $message }}</span>@enderror
+                    </div>
+                    <div class="field field-full">
+                        <label for="notes">Notes</label>
+                        <textarea class="textarea" id="notes" name="notes" maxlength="2000">{{ old('notes') }}</textarea>
+                        @error('notes')<span class="field-error">{{ $message }}</span>@enderror
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="primary-btn" type="submit">Save campaign</button>
+                    <a class="secondary-btn" href="{{ route('campaigns.index') }}">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </section>
+</x-layouts.platform>

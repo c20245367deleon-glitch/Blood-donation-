@@ -42,7 +42,10 @@ class DashboardTest extends TestCase
         $timestamps = ['created_at' => $timestamp, 'updated_at' => $timestamp];
         DB::table('donors')->insert($timestamps);
         DB::table('campaigns')->insert($timestamps);
-        DB::table('phlebotomists')->insert($timestamps);
+        DB::table('phlebotomists')->insert(array_merge($timestamps, [
+            'name' => 'Test Phlebotomist',
+            'license_number' => 'LIC-TEST',
+        ]));
         DB::table('donation_logs')->insert($timestamps);
 
         $this->get('/dashboard')

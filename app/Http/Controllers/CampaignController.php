@@ -2,16 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreCampaignRequest;
+use App\Http\Requests\UpdateCampaignRequest;
 use App\Models\Campaign;
+use App\Services\BloodDonationService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class CampaignController extends Controller
 {
+    public function __construct(private readonly BloodDonationService $bloodDonationService)
+    {
+    }
+
     public function index(): View
     {
-        $campaigns = Campaign::query()->latest()->paginate(10);
+        $campaigns = $this->bloodDonationService->getPaginatedCampaigns();
 
         return view('campaigns.index', compact('campaigns'));
     }
@@ -21,17 +27,9 @@ class CampaignController extends Controller
         return view('campaigns.create');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreCampaignRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'campaign_name' => ['required', 'string', 'max:255'],
-            'campaign_location' => ['nullable', 'string', 'max:255'],
-            'drive_date' => ['nullable', 'date'],
-            'status' => ['required', 'string', 'in:Planned,Active,Completed,Cancelled'],
-            'notes' => ['nullable', 'string'],
-        ]);
-
-        Campaign::create($validated);
+        $this->bloodDonationService->createCampaign($request->validated());
 
         return redirect()->route('campaigns.index')->with('success', 'Campaign created successfully!');
     }
@@ -46,24 +44,16 @@ class CampaignController extends Controller
         return view('campaigns.edit', compact('campaign'));
     }
 
-    public function update(Request $request, Campaign $campaign): RedirectResponse
+    public function update(UpdateCampaignRequest $request, Campaign $campaign): RedirectResponse
     {
-        $validated = $request->validate([
-            'campaign_name' => ['required', 'string', 'max:255'],
-            'campaign_location' => ['nullable', 'string', 'max:255'],
-            'drive_date' => ['nullable', 'date'],
-            'status' => ['required', 'string', 'in:Planned,Active,Completed,Cancelled'],
-            'notes' => ['nullable', 'string'],
-        ]);
-
-        $campaign->update($validated);
+        $this->bloodDonationService->updateCampaign($campaign, $request->validated());
 
         return redirect()->route('campaigns.index')->with('success', 'Campaign updated successfully!');
     }
 
     public function destroy(Campaign $campaign): RedirectResponse
     {
-        $campaign->delete();
+        $this->bloodDonationService->deleteCampaign($campaign);
 
         return redirect()->route('campaigns.index')->with('success', 'Campaign deleted successfully!');
     }

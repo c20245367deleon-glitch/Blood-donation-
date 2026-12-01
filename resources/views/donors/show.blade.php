@@ -1,30 +1,30 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Donor Details</title>
-    <style>
-        body { margin: 0; background: #090d12; color: #f3f5f8; font-family: Arial, sans-serif; }
-        .wrap { max-width:700px; margin:80px auto; background:#10171f; border:1px solid rgba(255,255,255,0.08); border-radius:16px; padding:28px; }
-        h1 { margin-top:0; }
-        p { color:#dfe6ee; }
-        .btn { display:inline-block; background:#f3f4f6; color:#0d1117; border-radius:10px; padding:10px 14px; font-weight:600; text-decoration:none; }
-        .secondary { background:transparent; color:white; border:1px solid rgba(255,255,255,0.08); }
-    </style>
-</head>
-<body>
-    <div class="wrap">
-        <h1>Donor details</h1>
-        <p><strong>ID:</strong> {{ $donor->id }}</p>
-        <p><strong>Name:</strong> {{ $donor->donor_name }}</p>
-        <p><strong>Blood type:</strong> {{ $donor->blood_type }}</p>
-        <p><strong>Donation logs:</strong> {{ $donor->donationLogs()->count() }}</p>
-
-        <div style="display:flex; gap:12px; margin-top:20px;">
-            <a class="btn" href="{{ route('donors.index') }}">Back to donors</a>
-            <a class="btn secondary" href="{{ route('donors.edit', $donor->id) }}">Edit donor</a>
+<x-layouts.platform title="Donor details" active="donors">
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">Donor management</p>
+            <h1>Donor details</h1>
+            <p class="subtitle">Review donor information and donation history.</p>
         </div>
-    </div>
-</body>
-</html>
+        <div class="actions">
+            <a class="secondary-btn" href="{{ route('donors.index') }}">Back</a>
+            <a class="primary-btn" href="{{ route('donors.edit', $donor) }}">Edit donor</a>
+        </div>
+    </header>
+
+    <section class="panel form-panel">
+        <div class="panel-heading">
+            <h2>{{ $donor->donor_name }}</h2>
+            <span class="badge badge-accent">{{ $donor->blood_type }}</span>
+        </div>
+        <div class="panel-body">
+            <div class="detail-list">
+                <div class="detail-row"><span class="detail-label">Donor ID</span><span class="detail-value">{{ $donor->id }}</span></div>
+                <div class="detail-row"><span class="detail-label">Donor name</span><span class="detail-value">{{ $donor->donor_name }}</span></div>
+                <div class="detail-row"><span class="detail-label">Blood type</span><span class="detail-value">{{ $donor->blood_type }}</span></div>
+                <div class="detail-row"><span class="detail-label">Phone</span><span class="detail-value">{{ $donor->phone ?: 'Not provided' }}</span></div>
+                <div class="detail-row"><span class="detail-label">Email</span><span class="detail-value">{{ $donor->email ?: 'Not provided' }}</span></div>
+                <div class="detail-row"><span class="detail-label">Donation records</span><span class="detail-value">{{ $donor->donationLogs()->count() }}</span></div>
+            </div>
+        </div>
+    </section>
+</x-layouts.platform>

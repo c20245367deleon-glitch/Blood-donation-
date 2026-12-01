@@ -2,18 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreDonorRequest;
+use App\Http\Requests\UpdateDonorRequest;
 use App\Models\Donor;
+use App\Services\BloodDonationService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DonorController extends Controller
 {
+    public function __construct(private readonly BloodDonationService $bloodDonationService)
+    {
+    }
+
     public function index(): View
     {
-        $donors = Donor::withCount('donationLogs')
-            ->latest()
-            ->paginate(10);
+        $donors = $this->bloodDonationService->getPaginatedDonors();
 
         return view('donors.index', compact('donors'));
     }
@@ -23,14 +27,9 @@ class DonorController extends Controller
         return view('donors.create');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreDonorRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'donor_name' => ['required', 'string', 'max:255'],
-            'blood_type' => ['required', 'string', 'in:A+,A-,B+,B-,AB+,AB-,O+,O-'],
-        ]);
-
-        Donor::create($validated);
+        $this->bloodDonationService->createDonor($request->validated());
 
         return redirect()->route('donors.index')->with('success', 'Donor registered successfully!');
     }
@@ -45,21 +44,16 @@ class DonorController extends Controller
         return view('donors.edit', compact('donor'));
     }
 
-    public function update(Request $request, Donor $donor): RedirectResponse
+    public function update(UpdateDonorRequest $request, Donor $donor): RedirectResponse
     {
-        $validated = $request->validate([
-            'donor_name' => ['required', 'string', 'max:255'],
-            'blood_type' => ['required', 'string', 'in:A+,A-,B+,B-,AB+,AB-,O+,O-'],
-        ]);
-
-        $donor->update($validated);
+        $this->bloodDonationService->updateDonor($donor, $request->validated());
 
         return redirect()->route('donors.index')->with('success', 'Donor updated successfully!');
     }
 
     public function destroy(Donor $donor): RedirectResponse
     {
-        $donor->delete();
+        $this->bloodDonationService->deleteDonor($donor);
 
         return redirect()->route('donors.index')->with('success', 'Donor deleted successfully!');
     }

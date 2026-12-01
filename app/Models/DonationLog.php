@@ -15,6 +15,11 @@ class DonationLog extends Model
         'notes',
     ];
 
+    protected $casts = [
+        'donation_date' => 'date',
+        'amount' => 'decimal:2',
+    ];
+
     public function donor(): BelongsTo
     {
         return $this->belongsTo(Donor::class);

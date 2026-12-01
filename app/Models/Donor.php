@@ -10,6 +10,8 @@ class Donor extends Model
     protected $fillable = [
         'donor_name',
         'blood_type',
+        'email',
+        'phone',
     ];
 
     public function donationLogs(): HasMany
