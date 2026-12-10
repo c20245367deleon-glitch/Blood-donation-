@@ -5,12 +5,16 @@ namespace App\Http\Controllers;
 use App\Models\Phlebotomist;
 use App\Http\Requests\StorePhlebotomistRequest;
 use App\Http\Requests\UpdatePhlebotomistRequest;
+use App\Services\BloodDonationService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class PhlebotomistController extends Controller
 {
+    public function __construct(private readonly BloodDonationService $bloodDonationService)
+    {
+    }
+
     public function index(): View
     {
         $phlebotomists = Phlebotomist::query()->latest()->paginate(10);
@@ -31,12 +35,7 @@ class PhlebotomistController extends Controller
      */
     public function store(StorePhlebotomistRequest $request): RedirectResponse
     {
-        DB::transaction(fn () => Phlebotomist::query()->create([
-            'name' => trim($request->validated()['name']),
-            'license_number' => strtoupper(trim($request->validated()['license_number'])),
-            'phone' => isset($request->validated()['phone']) ? trim($request->validated()['phone']) : null,
-            'email' => isset($request->validated()['email']) ? strtolower(trim($request->validated()['email'])) : null,
-        ]));
+        $this->bloodDonationService->createPhlebotomist($request->validated());
 
         return redirect()->route('phlebotomists.index')->with('success', 'Phlebotomist created successfully!');
     }
@@ -62,14 +61,7 @@ class PhlebotomistController extends Controller
      */
     public function update(UpdatePhlebotomistRequest $request, Phlebotomist $phlebotomist): RedirectResponse
     {
-        DB::transaction(function () use ($request, $phlebotomist): void {
-            $phlebotomist->update([
-                'name' => trim($request->validated()['name']),
-                'license_number' => strtoupper(trim($request->validated()['license_number'])),
-                'phone' => isset($request->validated()['phone']) ? trim($request->validated()['phone']) : null,
-                'email' => isset($request->validated()['email']) ? strtolower(trim($request->validated()['email'])) : null,
-            ]);
-        });
+        $this->bloodDonationService->updatePhlebotomist($phlebotomist, $request->validated());
 
         return redirect()->route('phlebotomists.index')->with('success', 'Phlebotomist updated successfully!');
     }
@@ -79,7 +71,7 @@ class PhlebotomistController extends Controller
      */
     public function destroy(Phlebotomist $phlebotomist): RedirectResponse
     {
-        DB::transaction(fn () => $phlebotomist->delete());
+        $this->bloodDonationService->deletePhlebotomist($phlebotomist);
 
         return redirect()->route('phlebotomists.index')->with('success', 'Phlebotomist deleted successfully!');
     }

@@ -14,7 +14,7 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                     <SidebarMenuItem key={item.title}>
                         <SidebarMenuButton
                             asChild
-                            isActive={item.url === page.url}
+                            isActive={page.url === item.url || page.url.startsWith(`${item.url}/`)}
                             className="min-h-10 rounded-[10px] text-[13px] font-medium text-slate-300 hover:bg-white/5 hover:text-white data-[active=true]:border data-[active=true]:border-[#ef4b54]/20 data-[active=true]:bg-[#ef4b54]/[0.13] data-[active=true]:text-white"
                         >
                             <a href={item.url}>

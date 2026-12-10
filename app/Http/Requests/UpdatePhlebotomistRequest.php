@@ -20,11 +20,23 @@ class UpdatePhlebotomistRequest extends FormRequest
                 'required',
                 'string',
                 'max:100',
-                Rule::unique('phlebotomists', 'license_number')->ignore($this->route('phlebotomist')),
+                Rule::unique('phlebotomists', 'license_number')
+                    ->ignore($this->route('phlebotomist'))
+                    ->where(fn ($query) => $query->whereRaw('LOWER(license_number) = ?', [strtolower($this->input('license_number'))])),
             ],
             'phone' => ['nullable', 'string', 'max:50'],
             'email' => ['nullable', 'email', 'max:255'],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'name' => is_string($this->name) ? trim($this->name) : $this->name,
+            'license_number' => is_string($this->license_number) ? strtoupper(trim($this->license_number)) : $this->license_number,
+            'phone' => is_string($this->phone) ? trim($this->phone) : $this->phone,
+            'email' => is_string($this->email) ? strtolower(trim($this->email)) : $this->email,
+        ]);
     }
 
     public function messages(): array

@@ -5,9 +5,11 @@ namespace App\Services;
 use App\Models\Campaign;
 use App\Models\DonationLog;
 use App\Models\Donor;
+use App\Models\Phlebotomist;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class BloodDonationService
 {
@@ -60,6 +62,12 @@ class BloodDonationService
 
     public function deleteDonor(Donor $donor): void
     {
+        if ($donor->donationLogs()->exists()) {
+            throw ValidationException::withMessages([
+                'donor' => 'This donor cannot be deleted because donation records are linked to them.',
+            ]);
+        }
+
         DB::transaction(fn() => $donor->delete());
     }
 
@@ -114,6 +122,35 @@ class BloodDonationService
     public function deleteDonationLog(DonationLog $donationLog): void
     {
         DB::transaction(fn() => $donationLog->delete());
+    }
+
+    public function createPhlebotomist(array $data): Phlebotomist
+    {
+        return DB::transaction(fn() => Phlebotomist::query()->create([
+            'name' => trim($data['name']),
+            'license_number' => strtoupper(trim($data['license_number'])),
+            'phone' => isset($data['phone']) ? trim($data['phone']) : null,
+            'email' => isset($data['email']) ? strtolower(trim($data['email'])) : null,
+        ]));
+    }
+
+    public function updatePhlebotomist(Phlebotomist $phlebotomist, array $data): Phlebotomist
+    {
+        return DB::transaction(function () use ($phlebotomist, $data): Phlebotomist {
+            $phlebotomist->update([
+                'name' => trim($data['name']),
+                'license_number' => strtoupper(trim($data['license_number'])),
+                'phone' => isset($data['phone']) ? trim($data['phone']) : null,
+                'email' => isset($data['email']) ? strtolower(trim($data['email'])) : null,
+            ]);
+
+            return $phlebotomist;
+        });
+    }
+
+    public function deletePhlebotomist(Phlebotomist $phlebotomist): void
+    {
+        DB::transaction(fn() => $phlebotomist->delete());
     }
 
     private function cleanDonationLogData(array $data): array

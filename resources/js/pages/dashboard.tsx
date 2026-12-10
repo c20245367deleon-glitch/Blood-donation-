@@ -111,7 +111,10 @@ export default function Dashboard({ stats, monthlyDonations, recentDonations }: 
                             <div className="mt-5 flex items-center justify-between border-t border-white/8 pt-3">
                                 <span className="text-xs text-slate-500">{detail}</span>
                                 {href && (
-                                    <a className="inline-flex items-center gap-1 text-xs font-medium text-slate-300 transition group-hover:text-white" href={href}>
+                                    <a
+                                        className="inline-flex items-center gap-1 text-xs font-medium text-slate-300 transition group-hover:text-white"
+                                        href={href}
+                                    >
                                         View
                                         <ArrowRight aria-hidden="true" className="size-3.5" />
                                     </a>

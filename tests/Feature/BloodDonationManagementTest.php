@@ -220,4 +220,46 @@ class BloodDonationManagementTest extends TestCase
             'license_number' => 'LIC-456',
         ]);
     }
+
+    public function test_phlebotomist_license_numbers_are_normalized_and_unique(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        Phlebotomist::query()->create([
+            'name' => 'Alex Rivera',
+            'license_number' => 'LIC-123',
+        ]);
+
+        $this->from(route('phlebotomists.create'))
+            ->post(route('phlebotomists.store'), [
+                'name' => 'Jordan Lee',
+                'license_number' => ' lic-123 ',
+            ])
+            ->assertRedirect(route('phlebotomists.create'))
+            ->assertSessionHasErrors('license_number');
+
+        $this->assertDatabaseCount('phlebotomists', 1);
+    }
+
+    public function test_donor_with_donation_history_cannot_be_deleted(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $donor = Donor::query()->create([
+            'donor_name' => 'Jane Doe',
+            'blood_type' => 'A+',
+        ]);
+        $donor->donationLogs()->create([
+            'donation_date' => '2026-11-24',
+            'amount' => '450.00',
+            'status' => 'Completed',
+        ]);
+
+        $this->from(route('donors.show', $donor))
+            ->delete(route('donors.destroy', $donor))
+            ->assertRedirect(route('donors.show', $donor))
+            ->assertSessionHasErrors('donor');
+
+        $this->assertDatabaseHas('donors', ['id' => $donor->id]);
+        $this->assertDatabaseCount('donation_logs', 1);
+    }
 }
