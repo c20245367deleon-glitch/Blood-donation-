@@ -3,14 +3,14 @@ import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/react';
-import { HeartPulse, LayoutGrid, Stethoscope, Users } from 'lucide-react';
+import { CalendarDays, HeartPulse, LayoutGrid, Stethoscope, Users } from 'lucide-react';
 import AppLogo from './app-logo';
 
 const mainNavItems: NavItem[] = [
     {
         title: 'Dashboard',
         url: '/dashboard',
-        icon: LayoutGrid,
+        icon: CalendarDays,
     },
     {
         title: 'Campaigns',
@@ -36,7 +36,11 @@ const mainNavItems: NavItem[] = [
 
 export function AppSidebar() {
     return (
-        <Sidebar collapsible="icon" variant="sidebar" className="border-r border-white/8 bg-[#0b1017] text-slate-300">
+        <Sidebar
+            collapsible="icon"
+            variant="sidebar"
+            className="blood-donation-sidebar border-r border-white/8 bg-[#0b1017] text-slate-300"
+        >
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>

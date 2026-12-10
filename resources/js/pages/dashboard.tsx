@@ -69,7 +69,7 @@ export default function Dashboard({ stats, monthlyDonations, recentDonations }: 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard" />
-            <main className="flex flex-1 flex-col gap-6 bg-[#080c11] p-4 text-white md:gap-8 md:px-10 md:py-10">
+            <main className="flex flex-1 flex-col gap-6 bg-[#080c11] p-4 text-white md:gap-8 md:px-8 md:py-8 xl:px-10">
                 <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
                     <div className="flex flex-col gap-2">
                         <p className="text-xs font-bold tracking-[0.14em] text-[#ff727a] uppercase">Blood donation program</p>

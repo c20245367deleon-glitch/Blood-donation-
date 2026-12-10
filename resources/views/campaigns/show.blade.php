@@ -21,6 +21,8 @@
                 <div class="detail-row"><span class="detail-label">Campaign ID</span><span class="detail-value">{{ $campaign->id }}</span></div>
                 <div class="detail-row"><span class="detail-label">Location</span><span class="detail-value">{{ $campaign->campaign_location ?? 'Not provided' }}</span></div>
                 <div class="detail-row"><span class="detail-label">Drive date</span><span class="detail-value">{{ $campaign->drive_date?->format('M j, Y') ?? 'Not scheduled' }}</span></div>
+                <div class="detail-row"><span class="detail-label">Blood units needed</span><span class="detail-value">{{ $campaign->blood_units_needed ?? 'Not specified' }}</span></div>
+                <div class="detail-row"><span class="detail-label">Donors needed</span><span class="detail-value">{{ $campaign->blood_units_needed ? $campaign->blood_units_needed . ' ' . \Illuminate\Support\Str::plural('donor', $campaign->blood_units_needed) : 'Not specified' }}</span></div>
                 <div class="detail-row"><span class="detail-label">Notes</span><span class="detail-value">{{ $campaign->notes ?: 'No notes' }}</span></div>
             </div>
         </div>

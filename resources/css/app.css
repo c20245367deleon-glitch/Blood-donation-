@@ -147,6 +147,11 @@
     --sidebar-ring: hsl(355, 82%, 61%);
 }
 
+.blood-donation-sidebar [data-sidebar='sidebar'] {
+    background-color: #0b1017;
+    color: #cbd5e1;
+}
+
 @layer base {
     * {
         @apply border-border;

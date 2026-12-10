@@ -159,12 +159,14 @@ class BloodDonationManagementTest extends TestCase
             'campaign_location' => '  City Hall ',
             'drive_date' => '2026-12-01',
             'status' => 'Planned',
+            'blood_units_needed' => 25,
         ])->assertRedirect(route('campaigns.index'));
 
         $this->assertSame('Community Drive', Campaign::query()->firstOrFail()->campaign_name);
         $this->assertDatabaseHas('campaigns', [
             'campaign_name' => 'Community Drive',
             'campaign_location' => 'City Hall',
+            'blood_units_needed' => 25,
         ]);
 
         $campaign = Campaign::query()->firstOrFail();
@@ -173,12 +175,14 @@ class BloodDonationManagementTest extends TestCase
             'campaign_location' => ' Community Center ',
             'drive_date' => '2026-12-02',
             'status' => 'Active',
+            'blood_units_needed' => 30,
         ])->assertRedirect(route('campaigns.index'));
 
         $this->assertDatabaseHas('campaigns', [
             'id' => $campaign->id,
             'campaign_name' => 'Annual Drive',
             'campaign_location' => 'Community Center',
+            'blood_units_needed' => 30,
         ]);
     }
 

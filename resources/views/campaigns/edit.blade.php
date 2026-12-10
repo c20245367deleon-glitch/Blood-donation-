@@ -47,6 +47,15 @@
                         </select>
                         @error('status')<span class="field-error">{{ $message }}</span>@enderror
                     </div>
+                    <div class="field">
+                        <label for="blood_units_needed">Blood units needed</label>
+                        <input class="input" id="blood_units_needed" type="number" name="blood_units_needed" value="{{ old('blood_units_needed', $campaign->blood_units_needed) }}" min="1" step="1">
+                        @error('blood_units_needed')<span class="field-error">{{ $message }}</span>@enderror
+                    </div>
+                    <div class="field">
+                        <span class="detail-label">Donors needed</span>
+                        <strong id="donors_needed">{{ $campaign->blood_units_needed ? $campaign->blood_units_needed . ' ' . \Illuminate\Support\Str::plural('donor', $campaign->blood_units_needed) : 'Enter the number of units' }}</strong>
+                    </div>
                     <div class="field field-full">
                         <label for="notes">Notes</label>
                         <textarea class="textarea" id="notes" name="notes" maxlength="2000">{{ old('notes', $campaign->notes) }}</textarea>
@@ -60,4 +69,18 @@
             </form>
         </div>
     </section>
+    <script>
+        const bloodUnitsInput = document.getElementById('blood_units_needed');
+        const donorsNeeded = document.getElementById('donors_needed');
+
+        function updateDonorsNeeded() {
+            const units = Number.parseInt(bloodUnitsInput.value, 10);
+            donorsNeeded.textContent = Number.isInteger(units) && units > 0
+                ? units.toLocaleString() + (units === 1 ? ' donor' : ' donors')
+                : 'Enter the number of units';
+        }
+
+        bloodUnitsInput.addEventListener('input', updateDonorsNeeded);
+        updateDonorsNeeded();
+    </script>
 </x-layouts.platform>

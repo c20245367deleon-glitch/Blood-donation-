@@ -18,6 +18,7 @@ class UpdateCampaignRequest extends FormRequest
             'campaign_location' => ['nullable', 'string', 'max:255'],
             'drive_date' => ['nullable', 'date'],
             'status' => ['required', 'string', 'in:Planned,Active,Completed,Cancelled'],
+            'blood_units_needed' => ['nullable', 'integer', 'min:1'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ];
     }
@@ -30,6 +31,8 @@ class UpdateCampaignRequest extends FormRequest
             'campaign_location.max' => 'The campaign location may not exceed 255 characters.',
             'drive_date.date' => 'Please enter a valid campaign date.',
             'status.in' => 'Please select a valid campaign status.',
+            'blood_units_needed.integer' => 'Blood units needed must be a whole number.',
+            'blood_units_needed.min' => 'Blood units needed must be at least 1.',
             'notes.max' => 'Notes may not exceed 2000 characters.',
         ];
     }

@@ -40,6 +40,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                             autoFocus
                             onChange={(e) => setData('email', e.target.value)}
                             placeholder="email@example.com"
+                            className="border-white/10 bg-white text-slate-950 placeholder:text-slate-500"
                         />
 
                         <InputError message={errors.email} />

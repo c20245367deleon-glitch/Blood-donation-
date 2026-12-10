@@ -42,6 +42,7 @@ export default function ConfirmPassword() {
                             value={data.password}
                             autoFocus
                             onChange={(e) => setData('password', e.target.value)}
+                            className="border-white/10 bg-white text-slate-950 placeholder:text-slate-500"
                         />
 
                         <InputError message={errors.password} />

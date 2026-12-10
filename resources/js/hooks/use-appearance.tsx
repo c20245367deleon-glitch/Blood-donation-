@@ -13,12 +13,12 @@ const applyTheme = (appearance: Appearance) => {
 const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
 const handleSystemThemeChange = () => {
-    const currentAppearance = (localStorage.getItem('appearance') as Appearance) || 'light';
-    applyTheme(currentAppearance || 'light');
+    const currentAppearance = (localStorage.getItem('appearance') as Appearance) || 'dark';
+    applyTheme(currentAppearance);
 };
 
 export function initializeTheme() {
-    const savedAppearance = (localStorage.getItem('appearance') as Appearance) || 'light';
+    const savedAppearance = (localStorage.getItem('appearance') as Appearance) || 'dark';
 
     applyTheme(savedAppearance);
 
@@ -37,7 +37,7 @@ export function useAppearance() {
 
     useEffect(() => {
         const savedAppearance = localStorage.getItem('appearance') as Appearance | null;
-        updateAppearance(savedAppearance || 'light');
+        updateAppearance(savedAppearance || 'dark');
 
         return () => mediaQuery.removeEventListener('change', handleSystemThemeChange);
     }, []);

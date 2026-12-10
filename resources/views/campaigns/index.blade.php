@@ -24,6 +24,7 @@
                         <th scope="col">Campaign</th>
                         <th scope="col">Location</th>
                         <th scope="col">Drive date</th>
+                        <th scope="col">Donors needed</th>
                         <th scope="col">Status</th>
                         <th scope="col">Actions</th>
                     </tr>
@@ -34,6 +35,7 @@
                             <td><strong>{{ $campaign->campaign_name }}</strong></td>
                             <td>{{ $campaign->campaign_location ?? '—' }}</td>
                             <td>{{ $campaign->drive_date?->format('M j, Y') ?? '—' }}</td>
+                            <td>{{ $campaign->blood_units_needed ? $campaign->blood_units_needed . ' ' . \Illuminate\Support\Str::plural('donor', $campaign->blood_units_needed) : '—' }}</td>
                             <td><span class="badge badge-accent">{{ $campaign->status }}</span></td>
                             <td>
                                 <div class="actions">
@@ -49,7 +51,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5">
+                            <td colspan="6">
                                 <div class="empty-state">
                                     <strong>No campaigns yet</strong>
                                     Create a campaign to start organizing a blood drive.
