@@ -5,7 +5,7 @@ export type Appearance = 'light' | 'dark' | 'system';
 const prefersDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
 
 const applyTheme = (appearance: Appearance) => {
-    const isDark = appearance === 'dark' || (appearance === 'system' && prefersDark());
+    const isDark = appearance !== 'light';
 
     document.documentElement.classList.toggle('dark', isDark);
 };
@@ -20,7 +20,7 @@ const handleSystemThemeChange = () => {
 export function initializeTheme() {
     const savedAppearance = (localStorage.getItem('appearance') as Appearance) || 'dark';
 
-    applyTheme(savedAppearance);
+    applyTheme(savedAppearance === 'light' ? 'dark' : savedAppearance);
 
     // Add the event listener for system theme changes...
     mediaQuery.addEventListener('change', handleSystemThemeChange);
@@ -37,7 +37,7 @@ export function useAppearance() {
 
     useEffect(() => {
         const savedAppearance = localStorage.getItem('appearance') as Appearance | null;
-        updateAppearance(savedAppearance || 'dark');
+        updateAppearance(savedAppearance === 'light' ? 'dark' : savedAppearance || 'dark');
 
         return () => mediaQuery.removeEventListener('change', handleSystemThemeChange);
     }, []);
